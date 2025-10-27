@@ -24,15 +24,31 @@ def registrar_transaccion(producto, precio_convertido, moneda, ruta_log):
         # Escribir una linea nueva en el archivo de registro 
         archivo.write(f"{fecha} | {producto}: {precio_convertido:.2f} {moneda}\n")
 
+# def actualizar_tasas(ruta):
+#     # Simular API: Cambiar tasas aleatoriamente ±2%
+#     with open(ruta, "r+") as archivo:
+#         tasas = json.load(archivo)
+#         for moneda in tasas["USD"]:
+#             tasas["USD"][moneda] *= 0.98 + (0.04 * random.random())
+#         tasas["actualizacion"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+#         archivo.seek(0)
+#         json.dump(tasas, archivo, indent=2)
 def actualizar_tasas(ruta):
-    # Simular API: Cambiar tasas aleatoriamente ±2%
-    with open(ruta, "r+") as archivo:
-        tasas = json.load(archivo)
-        for moneda in tasas["USD"]:
-            tasas["USD"][moneda] *= 0.98 + (0.04 * random.random())
-        tasas["actualizacion"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        archivo.seek(0)
-        json.dump(tasas, archivo, indent=2)
+    """ Simula la actualización de las tasas de cambio y las redondea a 2 decimales """
+    try:
+        with open(ruta, "r+") as archivo:
+            tasas = json.load(archivo)
+            for moneda in tasas["USD"]:
+                tasas["USD"][moneda] = round(tasas["USD"][moneda] * (0.98 + (0.04 * random.random())), 2)
+            
+            tasas["actualizacion"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            archivo.seek(0)
+            json.dump(tasas, archivo, indent=2)
+            archivo.truncate()
+
+    except Exception as e:
+        print(f"Error al actualizar las tasas: {e}")
+
 
 # Ejemplo de uso
 if __name__ == "__main__":
